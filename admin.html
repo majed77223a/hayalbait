@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head><meta charset="UTF-8"><title>لوحة التحكم</title></head>
+<body>
+
+<h2>تسجيل الدخول</h2>
+<input id="email" placeholder="Email">
+<input id="pass" type="password" placeholder="Password">
+<button onclick="login()">دخول</button>
+
+<hr>
+
+<h2>إضافة منتج</h2>
+<input id="name" placeholder="اسم المنتج">
+<input id="price" placeholder="السعر">
+<input type="file" id="file">
+<button onclick="add()">رفع المنتج</button>
+
+<script type="module">
+import { auth, db, storage } from "./firebase.js";
+import { signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import { addDoc, collection } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+import { ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-storage.js";
+
+window.login = ()=>{
+  signInWithEmailAndPassword(auth,email.value,pass.value)
+  .then(()=>alert("تم تسجيل الدخول"))
+  .catch(()=>alert("خطأ في الدخول"));
+};
+
+window.add = async ()=>{
+  const file = document.getElementById("file").files[0];
+  const storageRef = ref(storage,"products/"+file.name);
+
+  await uploadBytes(storageRef,file);
+  const url = await getDownloadURL(storageRef);
+
+  await addDoc(collection(db,"products"),{
+    name:name.value,
+    price:price.value,
+    image:url
+  });
+
+  alert("تمت إضافة المنتج");
+};
+</script>
+
+</body>
+</html>
